@@ -1,0 +1,25 @@
+name: Deploy Worker
+
+# Deployt den ConjuExpert-AI-Proxy zu Cloudflare Workers.
+# - automatisch bei Push auf main
+# - manuell per "Run workflow" (workflow_dispatch), auch von einem Branch
+#
+# Benötigt Repository-Secret:
+#   CLOUDFLARE_API_TOKEN  – Token mit "Workers Scripts: Edit" (Account-Level)
+#   CLOUDFLARE_ACCOUNT_ID – optional; nötig, falls das Token mehrere Accounts sieht
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy to Cloudflare Workers
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: deploy
