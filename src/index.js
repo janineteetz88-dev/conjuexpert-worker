@@ -5,8 +5,8 @@
 //   2) JSON { prompt }             → Chat-Completion (nicht-streamend)
 //   3) JSON { prompt, stream:true} → Chat-Completion als Token-Stream (SSE→Text)
 //
-// Modellwahl je Sprache (Kostensteuerung): NUR Deutsch nutzt das teurere
-// gpt-4.1-mini; alle anderen Sprachen bleiben auf gpt-4o-mini. Die App schickt
+// Modellwahl je Sprache (Qualität vs. Kosten): Deutsch (schwerste Grammatik)
+// nutzt das volle gpt-4.1; alle anderen Sprachen gpt-4.1-mini. Die App schickt
 // dazu das Feld { lang } (aktive Lernsprache) mit.
 
 const CORS = {
@@ -64,8 +64,9 @@ export default {
     if (!prompt) return new Response('Missing prompt', { status: 400 });
     const wantStream = !!(body && body.stream);
 
-    // Kostensteuerung: nur Deutsch auf gpt-4.1-mini, sonst gpt-4o-mini.
-    const model = (body && body.lang === 'de') ? 'gpt-4.1-mini' : 'gpt-4o-mini';
+    // Kostensteuerung + Qualität: Deutsch (schwerste Grammatik) auf das volle
+    // gpt-4.1; alle anderen Sprachen auf gpt-4.1-mini (besser als 4o-mini).
+    const model = (body && body.lang === 'de') ? 'gpt-4.1' : 'gpt-4.1-mini';
 
     const res = await fetch('https://api.openai.com/v1/chat/completions', {
       method: 'POST',
