@@ -64,9 +64,11 @@ export default {
     if (!prompt) return new Response('Missing prompt', { status: 400 });
     const wantStream = !!(body && body.stream);
 
-    // Kostensteuerung + Qualität: Deutsch (schwerste Grammatik) auf das volle
-    // gpt-4.1; alle anderen Sprachen auf gpt-4.1-mini (besser als 4o-mini).
-    const model = (body && body.lang === 'de') ? 'gpt-4.1' : 'gpt-4.1-mini';
+    // Qualität vor Kleinstbeträgen: ALLE Sprachen auf das volle gpt-4.1.
+    // Das Mini-Modell produzierte in es/fr/nl/en zu oft unnatürliche Sätze
+    // (inmueble/chiste/encenderlo-Fälle) — der Preisunterschied pro Satz liegt
+    // unter einem Cent, und Sätze werden clientseitig gecacht.
+    const model = 'gpt-4.1';
 
     const res = await fetch('https://api.openai.com/v1/chat/completions', {
       method: 'POST',
